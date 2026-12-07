@@ -53,4 +53,26 @@ Point d'entrée unique (port 9999). Il redirige les requêtes vers les microserv
 | `/api/transfers/**` | Transfer Service |
 | `/api/chat/**` | Chat-bot Service |
 
-![Gateway](captures/gateway.png)
+![img_5.png](img_5.png)
+
+## 6. Beneficiary Service (question 3)
+
+Ce microservice gère les bénéficiaires (id, nom, prénom, RIB, type de personne physique ou morale) avec **CQRS** et **Event Sourcing** :
+
+- **Command** : `BeneficiaryAggregate` traite les commandes `CreateBeneficiaryCommand` et `UpdateBeneficiaryCommand` et publie `BeneficiaryCreatedEvent` et `BeneficiaryUpdatedEvent`, conservés dans Axon Server.
+- **Query** : un `EventHandler` met à jour la base de lecture H2 ; les requêtes permettent de lister, rechercher par nom et consulter un bénéficiaire.
+
+**Règles métier :** nom, prénom et type obligatoires ; RIB vérifié par une méthode privée qui simule la réponse d'un service REST de validation (24 chiffres et clé de contrôle modulo 97). Un RIB invalide est refusé avec une erreur 400.
+
+### Tests
+![img_6.png](img_6.png)
+![img_16.png](img_16.png)
+![img_7.png](img_7.png)
+![img_8.png](img_8.png)
+![img_9.png](img_9.png)
+![img_10.png](img_10.png)
+![img_11.png](img_11.png)
+![img_12.png](img_12.png)
+![img_13.png](img_13.png)
+![img_14.png](img_14.png)
+![img_15.png](img_15.png)

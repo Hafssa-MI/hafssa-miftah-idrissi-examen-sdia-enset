@@ -1,0 +1,43 @@
+### 1. Créer un bénéficiaire valide
+POST http://localhost:8081/api/beneficiaries/commands/create
+Content-Type: application/json
+
+{ "lastName": "Alaoui", "firstName": "Sara", "rib": "100000000000000000000041", "type": "PHYSICAL" }
+
+> {% client.global.set("beneficiaryId", response.body); %}
+
+### 2. Un deuxième, personne morale
+POST http://localhost:8081/api/beneficiaries/commands/create
+Content-Type: application/json
+
+{ "lastName": "Atlas Services", "firstName": "SARL", "rib": "100000000000000000000138", "type": "LEGAL" }
+
+### 3. RIB invalide (clé de contrôle fausse) : doit être refusé avec 400
+POST http://localhost:8081/api/beneficiaries/commands/create
+Content-Type: application/json
+
+{ "lastName": "Test", "firstName": "Rib", "rib": "100000000000000000000042", "type": "PHYSICAL" }
+
+### 4. RIB invalide (format) : doit être refusé avec 400
+POST http://localhost:8081/api/beneficiaries/commands/create
+Content-Type: application/json
+
+{ "lastName": "Test", "firstName": "Rib", "rib": "12345", "type": "PHYSICAL" }
+
+### 5. Lister
+GET http://localhost:8081/api/beneficiaries/queries/all
+
+### 6. Rechercher
+GET http://localhost:8081/api/beneficiaries/queries/all?filter=ala
+
+### 7. Consulter un bénéficiaire
+GET http://localhost:8081/api/beneficiaries/queries/{{beneficiaryId}}
+
+### 8. Modifier
+PUT http://localhost:8081/api/beneficiaries/commands/update/{{beneficiaryId}}
+Content-Type: application/json
+
+{ "lastName": "Alaoui", "firstName": "Salma", "rib": "100000000000000000000235", "type": "PHYSICAL" }
+
+### 9. Même appel via le gateway
+GET http://localhost:9999/api/beneficiaries/queries/all
