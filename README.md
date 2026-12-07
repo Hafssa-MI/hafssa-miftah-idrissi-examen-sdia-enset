@@ -76,3 +76,42 @@ Ce microservice gère les bénéficiaires (id, nom, prénom, RIB, type de person
 ![img_13.png](img_13.png)
 ![img_14.png](img_14.png)
 ![img_15.png](img_15.png)
+
+### 6.6 Microservice Virements (port 8082)
+
+Le service gère les virements selon CQRS et Event Sourcing. Le côté Command porte les règles
+métier dans `TransferAggregate`. Le côté Query alimente une base H2 à partir des événements.
+
+**Règles à la création :** bénéficiaire, type et RIB débité (24 chiffres) obligatoires ; montant
+strictement supérieur à 100 DH ; solde suffisant, vérifié par la méthode privée
+`hasSufficientBalance` qui simule un service REST de comptes. Un virement accepté est créé à
+l'état `PENDING`.
+
+**Transitions autorisées :** `PENDING` vers `EXECUTED`, `REJECTED` ou `CANCELED`. Ces trois
+états sont finaux. Toute autre transition est refusée (400).
+
+**Endpoints :**
+- POST `/api/transfers/commands/create`
+- PUT `/api/transfers/commands/change-state/{id}?state=...`
+- GET `/api/transfers/queries/all?state=&beneficiaryId=`
+- GET `/api/transfers/queries/{id}`
+
+**Tests :** 21 tests unitaires (`TransferAggregateTest`, AggregateTestFixture d'Axon) et un fichier
+`test-transfers.http` pour les tests d'intégration.
+
+![img_17.png](img_17.png)
+![img_18.png](img_18.png)
+![img_19.png](img_19.png)
+![img_20.png](img_20.png)
+![img_21.png](img_21.png)
+![img_22.png](img_22.png)
+![img_23.png](img_23.png)
+![img_24.png](img_24.png)
+![img_25.png](img_25.png)
+![img_26.png](img_26.png)
+![img_27.png](img_27.png)
+![img_28.png](img_28.png)
+![img_29.png](img_29.png)
+![img_30.png](img_30.png)
+![img_31.png](img_31.png)
+

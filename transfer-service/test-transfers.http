@@ -1,0 +1,87 @@
+### 0. Récupérer un bénéficiaire existant
+GET http://localhost:8081/api/beneficiaries/queries/all
+
+> {% client.global.set("beneficiaryId", response.body[0].id); %}
+
+### 1. Virement NORMAL valide (500 DH, solde 20 000)
+POST http://localhost:8082/api/transfers/commands/create
+Content-Type: application/json
+
+{ "beneficiaryId": "{{beneficiaryId}}", "sourceRib": "100000000000000000000041",
+  "amount": 500, "description": "Loyer", "type": "NORMAL" }
+
+> {% client.global.set("transferId", response.body); %}
+
+### 2. Virement INSTANT valide (15 000 DH, solde 90 000)
+POST http://localhost:8082/api/transfers/commands/create
+Content-Type: application/json
+
+{ "beneficiaryId": "{{beneficiaryId}}", "sourceRib": "100000000000000000000138",
+  "amount": 15000, "description": "Achat", "type": "INSTANT" }
+
+### 3. REFUSÉ : montant = 100 (doit être strictement supérieur)
+POST http://localhost:8082/api/transfers/commands/create
+Content-Type: application/json
+
+{ "beneficiaryId": "{{beneficiaryId}}", "sourceRib": "100000000000000000000041",
+  "amount": 100, "description": "Test", "type": "NORMAL" }
+
+### 4. REFUSÉ : montant = 50
+POST http://localhost:8082/api/transfers/commands/create
+Content-Type: application/json
+
+{ "beneficiaryId": "{{beneficiaryId}}", "sourceRib": "100000000000000000000041",
+  "amount": 50, "description": "Test", "type": "NORMAL" }
+
+### 5. REFUSÉ : solde insuffisant (30 000 DH pour un solde de 20 000)
+POST http://localhost:8082/api/transfers/commands/create
+Content-Type: application/json
+
+{ "beneficiaryId": "{{beneficiaryId}}", "sourceRib": "100000000000000000000041",
+  "amount": 30000, "description": "Test", "type": "NORMAL" }
+
+### 6. REFUSÉ : type absent
+POST http://localhost:8082/api/transfers/commands/create
+Content-Type: application/json
+
+{ "beneficiaryId": "{{beneficiaryId}}", "sourceRib": "100000000000000000000041",
+  "amount": 500, "description": "Test" }
+
+### 7. Lectures
+GET http://localhost:8082/api/transfers/queries/all
+
+###
+GET http://localhost:8082/api/transfers/queries/all?state=PENDING
+
+###
+GET http://localhost:8082/api/transfers/queries/all?beneficiaryId={{beneficiaryId}}
+
+###
+GET http://localhost:8082/api/transfers/queries/{{transferId}}
+
+### 8. Transition autorisée : PENDING vers EXECUTED
+PUT http://localhost:8082/api/transfers/commands/change-state/{{transferId}}?state=EXECUTED
+
+### 9. REFUSÉ : EXECUTED vers CANCELED (état final)
+PUT http://localhost:8082/api/transfers/commands/change-state/{{transferId}}?state=CANCELED
+
+### 10. REFUSÉ : EXECUTED vers PENDING
+PUT http://localhost:8082/api/transfers/commands/change-state/{{transferId}}?state=PENDING
+
+### 11. Autre virement, puis rejet (PENDING vers REJECTED)
+POST http://localhost:8082/api/transfers/commands/create
+Content-Type: application/json
+
+{ "beneficiaryId": "{{beneficiaryId}}", "sourceRib": "100000000000000000000235",
+  "amount": 2000, "description": "Test rejet", "type": "NORMAL" }
+
+> {% client.global.set("transferId2", response.body); %}
+
+###
+PUT http://localhost:8082/api/transfers/commands/change-state/{{transferId2}}?state=REJECTED
+
+### 12. Via la gateway
+GET http://localhost:9999/api/transfers/queries/all
+
+### 13. Virement inexistant (404 attendu)
+GET http://localhost:8082/api/transfers/queries/id-inexistant
