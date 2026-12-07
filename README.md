@@ -99,6 +99,8 @@ l'état `PENDING`.
 **Tests :** 21 tests unitaires (`TransferAggregateTest`, AggregateTestFixture d'Axon) et un fichier
 `test-transfers.http` pour les tests d'intégration.
 
+![img_32.png](img_32.png)
+![img_33.png](img_33.png)
 ![img_17.png](img_17.png)
 ![img_18.png](img_18.png)
 ![img_19.png](img_19.png)
