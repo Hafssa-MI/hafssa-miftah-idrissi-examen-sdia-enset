@@ -117,3 +117,22 @@ l'état `PENDING`.
 ![img_30.png](img_30.png)
 ![img_31.png](img_31.png)
 
+
+## Chat-bot-service (assistant IA avec MCP)
+
+Le chat-bot-service (port 8083) est un assistant conversationnel basé sur un modèle d'IA (OpenAI). Il répond aux questions sur les bénéficiaires et les virements en interrogeant uniquement la partie lecture des services métier, grâce au protocole MCP (Model Context Protocol).
+
+Le beneficiary-service et le transfer-service exposent chacun un serveur MCP (chemin /mcp) avec des outils en lecture seule. Le chatbot est client MCP : il découvre ces outils et le modèle choisit celui à appeler selon la question. Aucune commande de création ou de modification n'est accessible à l'IA.
+
+La clé API OpenAI est lue dans la variable d'environnement OPENAI_API_KEY, elle n'est jamais écrite dans le dépôt.
+
+
+## Interface web (React)
+
+L'interface web est une application React en TypeScript (Vite), située dans le dossier `frontend`. Elle communique uniquement avec la gateway (http://localhost:9999/api), qui route les requêtes vers les microservices.
+
+L'onglet Bénéficiaires affiche des cartes de synthèse (total, personnes physiques, personnes morales), un formulaire de création et de modification, une recherche par nom ou prénom, et la liste des bénéficiaires avec un badge selon le type.
+
+Lancement : `cd frontend`, `npm install`, puis `npm run dev` (http://localhost:5173).
+
+![img_34.png](img_34.png)
